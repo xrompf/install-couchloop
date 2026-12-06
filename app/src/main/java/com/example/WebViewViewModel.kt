@@ -18,6 +18,7 @@ data class WebViewUiState(
   val pageTitle: String = "",
   val progress: Int = 0,
   val isLoading: Boolean = true,
+  val hasCompletedInitialLoad: Boolean = false,
   val canGoBack: Boolean = false,
   val canGoForward: Boolean = false,
   val error: WebViewError? = null,
@@ -44,12 +45,23 @@ class WebViewViewModel : ViewModel() {
     }
   }
 
+  fun onFirstVisualCommit() {
+    _uiState.update { state ->
+      if (state.error == null) {
+        state.copy(hasCompletedInitialLoad = true)
+      } else {
+        state
+      }
+    }
+  }
+
   fun onPageFinished(url: String?, canGoBack: Boolean, canGoForward: Boolean) {
     _uiState.update { state ->
       state.copy(
         currentUrl = url ?: state.currentUrl,
         isLoading = false,
         progress = 100,
+        hasCompletedInitialLoad = state.hasCompletedInitialLoad || state.error == null,
         canGoBack = canGoBack,
         canGoForward = canGoForward,
       )

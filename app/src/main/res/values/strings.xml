@@ -1,15 +1,15 @@
 <resources>
     <string name="app_name">CouchLoop</string>
     <string name="couchloop_url">https://couchloop.co.uk</string>
-    <string name="nav_back">Back</string>
-    <string name="nav_forward">Forward</string>
-    <string name="nav_home">Home</string>
-    <string name="nav_refresh">Refresh</string>
-    <string name="nav_open_external">Open in browser</string>
+    <string name="launch_subtitle">Preparing your space…</string>
     <string name="loading_page">Loading CouchLoop…</string>
-    <string name="offline_title">You are offline</string>
-    <string name="offline_message">Check your internet connection to load CouchLoop.</string>
-    <string name="error_title">Could not load page</string>
+    <string name="offline_badge">Offline</string>
+    <string name="error_badge">Connection Issue</string>
+    <string name="offline_title">You\'re offline</string>
+    <string name="offline_message">Check your Wi-Fi or mobile data connection, then try loading CouchLoop again.</string>
+    <string name="offline_tip_network">Make sure Wi-Fi or mobile data is turned on</string>
+    <string name="offline_tip_airplane">Check that Airplane mode is switched off</string>
+    <string name="error_title">Couldn\'t reach CouchLoop</string>
     <string name="error_message_generic">Something went wrong while connecting to CouchLoop.</string>
     <string name="retry_button">Try Again</string>
     <string name="open_browser_button">Open in Browser</string>

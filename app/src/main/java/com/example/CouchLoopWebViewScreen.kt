@@ -25,8 +25,12 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,11 +42,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -61,14 +69,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.ui.theme.LogoBackground
+import com.example.ui.theme.LogoOnBackground
 import kotlinx.coroutines.launch
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -136,14 +149,11 @@ fun CouchLoopWebViewScreen(
 
   Scaffold(
     modifier = modifier.fillMaxSize(),
+    containerColor = LogoBackground,
     contentWindowInsets = WindowInsets.safeDrawing,
     snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
   ) { innerPadding ->
-    Box(
-      modifier =
-        Modifier.fillMaxSize()
-          .padding(innerPadding)
-    ) {
+    Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
       AndroidView(
         modifier = Modifier.fillMaxSize().testTag("couchloop_webview"),
         factory = { ctx ->
@@ -205,6 +215,13 @@ fun CouchLoopWebViewScreen(
                     canGoBack = view?.canGoBack() == true,
                     canGoForward = view?.canGoForward() == true,
                   )
+                }
+
+                override fun onPageCommitVisible(view: WebView?, url: String?) {
+                  super.onPageCommitVisible(view, url)
+                  if (!url.isNullOrBlank() && url != "about:blank" && isNetworkAvailable(ctx)) {
+                    viewModel.onFirstVisualCommit()
+                  }
                 }
 
                 override fun onPageFinished(view: WebView?, url: String?) {
@@ -308,31 +325,46 @@ fun CouchLoopWebViewScreen(
       )
 
       AnimatedVisibility(
-        visible = uiState.isLoading && uiState.error == null,
-        enter = fadeIn(),
-        exit = fadeOut(),
+        visible = uiState.hasCompletedInitialLoad && uiState.isLoading && uiState.error == null,
+        enter = fadeIn(tween(150)),
+        exit = fadeOut(tween(220)),
         modifier = Modifier.align(Alignment.TopCenter),
       ) {
+        val animatedProgress by
+          animateFloatAsState(
+            targetValue = (uiState.progress / 100f).coerceIn(0f, 1f),
+            animationSpec = tween(durationMillis = 180),
+            label = "top_progress",
+          )
         if (uiState.progress in 1..99) {
           LinearProgressIndicator(
-            progress = { uiState.progress / 100f },
+            progress = { animatedProgress },
             modifier = Modifier.fillMaxWidth().height(3.dp).testTag("loading_progress_bar"),
             color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
           )
         } else {
           LinearProgressIndicator(
             modifier = Modifier.fillMaxWidth().height(3.dp).testTag("loading_progress_bar"),
             color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
           )
         }
       }
 
       AnimatedVisibility(
+        visible = !uiState.hasCompletedInitialLoad && uiState.error == null,
+        enter = fadeIn(tween(150)),
+        exit = fadeOut(tween(260)),
+        modifier = Modifier.fillMaxSize(),
+      ) {
+        CouchLoopLaunchOverlay(progress = uiState.progress)
+      }
+
+      AnimatedVisibility(
         visible = uiState.error != null,
-        enter = fadeIn(),
-        exit = fadeOut(),
+        enter = fadeIn(tween(200)),
+        exit = fadeOut(tween(200)),
         modifier = Modifier.fillMaxSize(),
       ) {
         val currentError = uiState.error
@@ -349,38 +381,70 @@ fun CouchLoopWebViewScreen(
 }
 
 @Composable
+private fun CouchLoopLaunchOverlay(progress: Int) {
+  val animatedProgress by
+    animateFloatAsState(
+      targetValue = (progress / 100f).coerceIn(0.22f, 1f),
+      animationSpec = tween(durationMillis = 280),
+      label = "launch_progress",
+    )
+
+  Surface(
+    modifier = Modifier.fillMaxSize().testTag("launch_overlay"),
+    color = LogoBackground,
+  ) {
+    Box(
+      modifier = Modifier.fillMaxSize().padding(32.dp),
+      contentAlignment = Alignment.Center,
+    ) {
+      Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(28.dp),
+      ) {
+        Image(
+          painter = painterResource(id = R.drawable.couchloop_launcher_icon),
+          contentDescription = stringResource(R.string.app_name),
+          contentScale = ContentScale.Fit,
+          modifier = Modifier.size(120.dp),
+        )
+
+        SquigglyLinearProgressIndicator(
+          progress = animatedProgress,
+          modifier = Modifier.width(200.dp).testTag("launch_squiggly_progress"),
+          activeColor = LogoOnBackground,
+          trackColor = LogoOnBackground.copy(alpha = 0.28f),
+        )
+      }
+    }
+  }
+}
+
+@Composable
 private fun WebViewErrorOverlay(
   error: WebViewError,
   onRetry: () -> Unit,
   onOpenExternal: () -> Unit,
 ) {
   Surface(
-    modifier = Modifier.fillMaxSize(),
-    color = MaterialTheme.colorScheme.background,
+    modifier = Modifier.fillMaxSize().testTag("error_overlay"),
+    color = LogoBackground,
   ) {
     Box(
-      modifier = Modifier.fillMaxSize().padding(24.dp),
+      modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
       contentAlignment = Alignment.Center,
     ) {
       Column(
-        modifier = Modifier.widthIn(max = 420.dp),
+        modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
-        Surface(
-          shape = MaterialTheme.shapes.extraLarge,
-          color = MaterialTheme.colorScheme.primaryContainer,
-          modifier = Modifier.size(72.dp),
-        ) {
-          Box(contentAlignment = Alignment.Center) {
-            Icon(
-              imageVector = if (error.isOffline) Icons.Rounded.WifiOff else Icons.Rounded.CloudOff,
-              contentDescription = null,
-              tint = MaterialTheme.colorScheme.onPrimaryContainer,
-              modifier = Modifier.size(36.dp),
-            )
-          }
-        }
+        Icon(
+          imageVector = if (error.isOffline) Icons.Rounded.WifiOff else Icons.Rounded.CloudOff,
+          contentDescription = null,
+          tint = LogoOnBackground.copy(alpha = 0.9f),
+          modifier = Modifier.size(48.dp),
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
 
         Text(
           text =
@@ -388,9 +452,12 @@ private fun WebViewErrorOverlay(
               if (error.isOffline) R.string.offline_title else R.string.error_title
             ),
           style = MaterialTheme.typography.headlineSmall,
-          color = MaterialTheme.colorScheme.onBackground,
+          fontWeight = FontWeight.Medium,
+          color = LogoOnBackground,
           textAlign = TextAlign.Center,
         )
+
+        Spacer(modifier = Modifier.height(8.dp))
 
         Text(
           text =
@@ -400,24 +467,39 @@ private fun WebViewErrorOverlay(
               error.description
             },
           style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          color = LogoOnBackground.copy(alpha = 0.72f),
           textAlign = TextAlign.Center,
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(28.dp))
 
         Button(
           onClick = onRetry,
+          colors =
+            ButtonDefaults.buttonColors(
+              containerColor = LogoOnBackground,
+              contentColor = LogoBackground,
+            ),
           modifier = Modifier.fillMaxWidth().height(48.dp).testTag("retry_button"),
         ) {
-          Text(text = stringResource(R.string.retry_button))
+          Text(
+            text = stringResource(R.string.retry_button),
+            style = MaterialTheme.typography.labelLarge,
+          )
         }
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         OutlinedButton(
           onClick = onOpenExternal,
+          colors = ButtonDefaults.outlinedButtonColors(contentColor = LogoOnBackground),
+          border = BorderStroke(1.dp, LogoOnBackground.copy(alpha = 0.35f)),
           modifier = Modifier.fillMaxWidth().height(48.dp).testTag("open_browser_error_button"),
         ) {
-          Text(text = stringResource(R.string.open_browser_button))
+          Text(
+            text = stringResource(R.string.open_browser_button),
+            style = MaterialTheme.typography.labelLarge,
+          )
         }
       }
     }

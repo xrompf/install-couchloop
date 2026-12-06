@@ -25,6 +25,9 @@ private val DarkColorScheme =
     onBackground = Color(0xFFE5EAE7),
     surface = DeepForestSurface,
     onSurface = Color(0xFFE5EAE7),
+    surfaceContainerLow = Color(0xFF1A2521),
+    surfaceContainer = Color(0xFF202D28),
+    surfaceContainerHigh = Color(0xFF283732),
   )
 
 private val LightColorScheme =
@@ -39,8 +42,11 @@ private val LightColorScheme =
     onSecondaryContainer = SageOnContainer,
     background = WarmCreamBackground,
     onBackground = Color(0xFF171D1B),
-    surface = WarmCreamSurface,
+    surface = WarmCreamBackground,
     onSurface = Color(0xFF171D1B),
+    surfaceContainerLow = Color(0xFFF4F1EB),
+    surfaceContainer = Color(0xFFEEEAE2),
+    surfaceContainerHigh = Color(0xFFE7E2D9),
   )
 
 @Composable
