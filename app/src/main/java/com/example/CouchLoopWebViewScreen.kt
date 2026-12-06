@@ -30,33 +30,20 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.CloudOff
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -149,36 +136,13 @@ fun CouchLoopWebViewScreen(
 
   Scaffold(
     modifier = modifier.fillMaxSize(),
-    contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+    contentWindowInsets = WindowInsets.safeDrawing,
     snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-    bottomBar = {
-      WebViewNavigationBar(
-        canGoBack = uiState.canGoBack,
-        canGoForward = uiState.canGoForward,
-        isLoading = uiState.isLoading,
-        onBack = { webViewRef?.goBack() },
-        onForward = { webViewRef?.goForward() },
-        onHome = {
-          viewModel.clearError()
-          webViewRef?.loadUrl(uiState.homeUrl)
-        },
-        onRefreshOrStop = {
-          val wv = webViewRef ?: return@WebViewNavigationBar
-          if (uiState.isLoading) {
-            wv.stopLoading()
-          } else {
-            retryCurrentPage()
-          }
-        },
-        onOpenExternal = { openInExternalBrowser(uiState.currentUrl) },
-      )
-    },
   ) { innerPadding ->
     Box(
       modifier =
         Modifier.fillMaxSize()
           .padding(innerPadding)
-          .imePadding()
     ) {
       AndroidView(
         modifier = Modifier.fillMaxSize().testTag("couchloop_webview"),
@@ -377,91 +341,6 @@ fun CouchLoopWebViewScreen(
             error = currentError,
             onRetry = ::retryCurrentPage,
             onOpenExternal = { openInExternalBrowser(currentError.failedUrl) },
-          )
-        }
-      }
-    }
-  }
-}
-
-@Composable
-private fun WebViewNavigationBar(
-  canGoBack: Boolean,
-  canGoForward: Boolean,
-  isLoading: Boolean,
-  onBack: () -> Unit,
-  onForward: () -> Unit,
-  onHome: () -> Unit,
-  onRefreshOrStop: () -> Unit,
-  onOpenExternal: () -> Unit,
-) {
-  Surface(
-    color = MaterialTheme.colorScheme.surface,
-    tonalElevation = 2.dp,
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Column(
-      modifier =
-        Modifier.fillMaxWidth()
-          .windowInsetsPadding(
-            WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
-          )
-    ) {
-      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-      Row(
-        modifier = Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        IconButton(
-          onClick = onBack,
-          enabled = canGoBack,
-          modifier = Modifier.testTag("nav_back_button"),
-        ) {
-          Icon(
-            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-            contentDescription = stringResource(R.string.nav_back),
-          )
-        }
-
-        IconButton(
-          onClick = onForward,
-          enabled = canGoForward,
-          modifier = Modifier.testTag("nav_forward_button"),
-        ) {
-          Icon(
-            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-            contentDescription = stringResource(R.string.nav_forward),
-          )
-        }
-
-        IconButton(
-          onClick = onHome,
-          modifier = Modifier.testTag("nav_home_button"),
-        ) {
-          Icon(
-            imageVector = Icons.Rounded.Home,
-            contentDescription = stringResource(R.string.nav_home),
-          )
-        }
-
-        IconButton(
-          onClick = onRefreshOrStop,
-          modifier = Modifier.testTag("nav_refresh_button"),
-        ) {
-          Icon(
-            imageVector = if (isLoading) Icons.Rounded.Close else Icons.Rounded.Refresh,
-            contentDescription = stringResource(R.string.nav_refresh),
-          )
-        }
-
-        IconButton(
-          onClick = onOpenExternal,
-          modifier = Modifier.testTag("nav_open_browser_button"),
-        ) {
-          Icon(
-            imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-            contentDescription = stringResource(R.string.nav_open_external),
           )
         }
       }
