@@ -1,0 +1,84 @@
+{
+  "name": "couchloop-desktop",
+  "version": "1.0.0",
+  "description": "CouchLoop desktop app for Windows, macOS, Linux, and Arch Linux",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.aistudio.couchloop.vkmzqa",
+    "productName": "CouchLoop",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "splash.html",
+      "offline.html",
+      "build/icon.png"
+    ],
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.lifestyle",
+      "identity": null,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "couchloop-mac-${arch}.${ext}"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "couchloop-windows-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "couchloop-windows-portable.${ext}"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Network",
+      "executableName": "couchloop",
+      "target": [
+        "AppImage",
+        "deb",
+        "pacman"
+      ],
+      "artifactName": "couchloop-linux-${arch}.${ext}"
+    },
+    "pacman": {
+      "artifactName": "couchloop-archlinux-${arch}.pkg.tar.zst"
+    }
+  }
+}
