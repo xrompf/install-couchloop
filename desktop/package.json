@@ -2,6 +2,9 @@
   "name": "couchloop-desktop",
   "version": "1.0.0",
   "description": "CouchLoop desktop app for Windows, macOS, Linux, and Arch Linux",
+  "homepage": "https://couchloop.co.uk",
+  "author": "CouchLoop <support@couchloop.co.uk>",
+  "license": "MIT",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -17,6 +20,7 @@
     "appId": "com.aistudio.couchloop.vkmzqa",
     "productName": "CouchLoop",
     "directories": {
+      "buildResources": "build",
       "output": "dist"
     },
     "files": [
@@ -67,7 +71,8 @@
       "artifactName": "couchloop-windows-portable.${ext}"
     },
     "linux": {
-      "icon": "build/icon.png",
+      "icon": "build/icons",
+      "maintainer": "CouchLoop <support@couchloop.co.uk>",
       "category": "Network",
       "executableName": "couchloop",
       "target": [
@@ -78,7 +83,7 @@
       "artifactName": "couchloop-linux-${arch}.${ext}"
     },
     "pacman": {
-      "artifactName": "couchloop-archlinux-${arch}.pkg.tar.zst"
+      "artifactName": "couchloop-archlinux-${arch}.${ext}"
     }
   }
 }
